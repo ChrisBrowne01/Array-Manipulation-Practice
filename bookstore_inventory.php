@@ -39,47 +39,80 @@ $inventory = [
   ]
 ];
 
-$inventory = [];
-
 # --- Implement the following functions: ---
 
-// Adds a new book to the inventory.
-function addBook($inventory, $title, $author, $price, $quantity) {
-  foreach ($inventory as $book) {
-    if (!in_array($title)) {
-      array_push(
-        $inventory,
-        [
-          "title" => $title,
-          "author" => $author,
-          "price" => $price,
-          "quantity" => $quantity
-        ] 
-      );
-    }
-    echo "Book '{$title}' has successfully been added to inventory.";
+/**
+ * Adds a new book to the inventory.
+ * @param array &$inventory The inventory array (passed by reference).
+ * @param string $title The title of the book to store.
+ * @param string $author The name of the author of the book.
+ * @param float $price The price of the book to store 
+ * @param int $quantity The quantity of book in stock.
+*/
+function addBook(&$inventory, $title, $author, $price, $quantity) {
+  echo "\n------------------------------------------\n";
+  if (!in_array($title, $inventory)) {
+    array_push(
+      $inventory,
+      [
+        "title" => $title,
+        "author" => $author,
+        "price" => $price,
+        "quantity" => $quantity
+      ] 
+    );
+    echo "Book '{$title}' has successfully been added to inventory.\n";
+    return $inventory;
+  } else {
+    echo "Error: Book '{$title}' already exists.\n";
+    return;
   }
 }
 
-// Removes a book from the inventory by its title.
-function removeBook($inventory, $title) {
-
+/** 
+ * Removes a book from the inventory by its title.
+ * @param array &$inventory The inventory array (passed by reference).
+ * @param string $title The title of the book to remove.
+*/
+function removeBook(&$inventory, $title) {
+  echo "\n------------------------------------------\n";
+  for ($i = 0; $i < count($inventory); $i++) {
+      // echo $inventory[$i]['title'] . "\n";
+      if ($inventory[$i]['title'] === $title) {
+        array_splice($inventory, $i, 1);
+        echo "Book called '{$title}' has been removed.\n";
+        return true;
+    }
+  }
+  if (!in_array($title, $inventory)) {
+    echo "Error: Can not remove book as '{$title}' was not found.\n";
+    return false;
+  } 
 }
 
-// Updates the quantity of a book in the inventory.
 /**
- * Updates the quantity of an item in the inventory.
+ * Updates the quantity of an book in the inventory.
  * @param array &$inventory The inventory array (passed by reference).
- * @param string $title The name of the item to update.
- * @param int $newQuantity The new quantity for the item.
+ * @param string $title The title of the book to update.
+ * @param int $newQuantity The new quantity for the book.
 */
 function updateQuantity(&$inventory, $title, $newQuantity) {
   $itemFound = false; 
   $i  = 0;
-
-  // Use a while loop with an index to find and update the item.
+  
+  echo "------------------------------------------\n";
+  // check quantity is a number and not negative
+  if (!is_int($newQuantity)) {
+    echo "Error: Please enter a numeric value. (No decimal numbers).\n";
+    return false;
+  }
+  if ($newQuantity < 0) {
+    echo "Error: Book quantity cannot be below zero\n";
+    return false;
+  }
+  // Use a while loop with an index to find and update the book.
   while ($i < count($inventory)) {
-    if ($inventory[$i]['item_name'] === $title) {
+    if ($inventory[$i]['title'] === $title) {
       $inventory[$i]['quantity'] = $newQuantity;
       echo "Updated {$title} quantity. New quantity: {$newQuantity}\n";
       $itemFound = true;
@@ -88,7 +121,7 @@ function updateQuantity(&$inventory, $title, $newQuantity) {
     $i++;
   }
   if (!$itemFound) {
-    echo "Item not found: {$title}.\n";
+    echo "Error: Book not found: {$title}.\n";
   }
 }
 
@@ -96,4 +129,44 @@ function updateQuantity(&$inventory, $title, $newQuantity) {
 function sortInventory($inventory, $sortBy) {
 
 }
+
+echo "Welcome to Bookstore Inventory System:\n";
+echo "------------------------------------------\n\n";
+
+// Adding a book to inventory.
+addBook($inventory, "Tee", "chirstina", 10.00, 10); // Add book
+print_r($inventory);
+
+// Error handing for adding a book to the inventory.
+addBook($inventory, "Tee", "chirstina", 10.00, 10); // Try adding book with same title
+print_r($inventory);
+
+// Removing book from inventory.
+removeBook($inventory, "Tee"); // Remove book
+print_r($inventory);
+
+// Error handing for removing a book from inventory.
+removeBook($inventory, "Tee"); // Try to remove book again
+print_r($inventory);
+
+// Updating book stock quantity in inventory.
+updateQuantity($inventory, "Dead Redhead",20); // Update quantity
+// print_r($inventory);
+
+// Error handling for updating quantity for a book that does not exist.
+updateQuantity($inventory, "Tee", 15); // Try updating quantity for book not in inventory
+print_r($inventory);
+
+// Error handling for updating book stock to negative quantity.
+updateQuantity($inventory, "1984", -15); // Update quantity to negative value
+print_r($inventory);
+
+// Error handling for updating book stock to negative quantity.
+updateQuantity($inventory, "1984", "s"); // Try updating quantity with non integer value
+print_r($inventory);
+
+
+echo "\n------------------------------------------\n";
+// echo "Final result:\n";
+// print_r($inventory);
 ?>
