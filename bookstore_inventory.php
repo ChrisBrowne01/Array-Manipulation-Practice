@@ -51,22 +51,22 @@ $inventory = [
 */
 function addBook(&$inventory, $title, $author, $price, $quantity) {
   echo "\n------------------------------------------\n";
-  if (!in_array($title, $inventory)) {
-    array_push(
-      $inventory,
-      [
-        "title" => $title,
-        "author" => $author,
-        "price" => $price,
-        "quantity" => $quantity
-      ] 
-    );
-    echo "Book '{$title}' has successfully been added to inventory.\n";
-    return $inventory;
-  } else {
-    echo "Error: Book '{$title}' already exists.\n";
-    return;
+  foreach ($inventory as $book) {
+    if ($book['title'] === $title) {
+      echo "Error: Book '{$title}' already exists.\n";
+      return;
+    }
   }
+
+  $newBook = [
+    "title" => $title,
+    "author" => $author,
+    "price" => $price,
+    "quantity" => $quantity
+  ];
+
+  $inventory[] = $newBook;
+  echo "Book '{$title}' has successfully been added to inventory.\n";
 }
 
 /** 
@@ -125,9 +125,26 @@ function updateQuantity(&$inventory, $title, $newQuantity) {
   }
 }
 
-// Sorts the inventory by the specified property (title, author, price, or quantity).
-function sortInventory($inventory, $sortBy) {
-
+/**
+ * Sorts the inventory by the specified property (title, author, price, or quantity).
+ * @param array &$inventory The inventory array (passed by reference).
+ * @param string $sortBy The property to sort by.
+ */
+function sortInventory(&$inventory, $sortBy) {
+  echo "\n------------------------------------------\n";
+  echo "Sorting inventory by '{$sortBy}'...\n";
+    
+  usort($inventory, function($a, $b) use ($sortBy) {
+    if (!isset($a[$sortBy]) || !isset($b[$sortBy])) {
+      return 0; // Handle cases where the key doesn't exist.
+    }
+    // For string comparisons
+    if (is_string($a[$sortBy])) return strcmp($a[$sortBy], $b[$sortBy]);        
+    // For numeric comparisons
+    if ($a[$sortBy] == $b[$sortBy]) return 0;
+    return ($a[$sortBy] < $b[$sortBy]) ? -1 : 1;
+  });
+  echo "Inventory sorted successfully.\n";
 }
 
 echo "Welcome to Bookstore Inventory System:\n";
@@ -165,6 +182,15 @@ print_r($inventory);
 updateQuantity($inventory, "1984", "s"); // Try updating quantity with non integer value
 print_r($inventory);
 
+// Sorting the inventory by different properties
+sortInventory($inventory, 'title');
+print_r($inventory);
+
+sortInventory($inventory, 'quantity');
+print_r($inventory);
+
+sortInventory($inventory, 'price');
+print_r($inventory);
 
 echo "\n------------------------------------------\n";
 // echo "Final result:\n";
