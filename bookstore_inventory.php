@@ -97,30 +97,29 @@ function removeBook(&$inventory, $title) {
  * @param int $newQuantity The new quantity for the book.
 */
 function updateQuantity(&$inventory, $title, $newQuantity) {
-  $itemFound = false; 
-  $i  = 0;
-  
   echo "------------------------------------------\n";
+  
   // check quantity is a number and not negative
   if (!is_int($newQuantity)) {
-    echo "Error: Please enter a numeric value. (No decimal numbers).\n";
-    return false;
+    echo "Error: Please enter an integer value for quantity.\n";
+    return;
   }
   if ($newQuantity < 0) {
-    echo "Error: Book quantity cannot be below zero\n";
-    return false;
+    echo "Error: Book quantity cannot be below zero.\n";
+    return;
   }
+
+  $found = false; 
   // Use a while loop with an index to find and update the book.
-  while ($i < count($inventory)) {
-    if ($inventory[$i]['title'] === $title) {
-      $inventory[$i]['quantity'] = $newQuantity;
+  foreach ($inventory as $book) {
+    if ($book['title'] === $title) {
+      $book['quantity'] = $newQuantity;
       echo "Updated {$title} quantity. New quantity: {$newQuantity}\n";
       $itemFound = true;
       break;
     }
-    $i++;
   }
-  if (!$itemFound) {
+  if (!$found) {
     echo "Error: Book not found: {$title}.\n";
   }
 }
