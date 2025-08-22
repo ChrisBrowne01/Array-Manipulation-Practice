@@ -76,17 +76,17 @@ function addBook(&$inventory, $title, $author, $price, $quantity) {
 */
 function removeBook(&$inventory, $title) {
   echo "\n------------------------------------------\n";
-  for ($i = 0; $i < count($inventory); $i++) {
-      // echo $inventory[$i]['title'] . "\n";
-      if ($inventory[$i]['title'] === $title) {
-        array_splice($inventory, $i, 1);
-        echo "Book called '{$title}' has been removed.\n";
-        return true;
+  $found = false;
+  foreach ($inventory as $key => $book) {
+    if ($book['title'] === $title) {
+      array_splice($inventory, $key, 1);
+      echo "Book called '{$title}' has been removed.\n";
+      $found = true;
+      break;
     }
   }
-  if (!in_array($title, $inventory)) {
+  if (!$found) {
     echo "Error: Can not remove book as '{$title}' was not found.\n";
-    return false;
   } 
 }
 
